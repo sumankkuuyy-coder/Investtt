@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GrowwX Ultra | Pro Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@700&display=swap');
+        :root { --bull: #00f2ad; --bear: #ff4766; --bg: #020408; --accent: #3b82f6; --gold: #ffd700; }
+        * { -webkit-tap-highlight-color: transparent; outline: none; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: white; margin: 0; overflow: hidden; }
+        
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .screen { display: none; height: 100vh; padding-bottom: 90px; overflow-y: auto; }
+        .screen.active { display: block; animation: fadeIn 0.4s ease; }
+        
+        /* Premium Animated Popup */
+        #top-alert {
+            position: fixed; top: -120px; left: 50%; transform: translateX(-50%);
+            width: 90%; z-index: 1000; transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #top-alert.show { top: 25px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-item.active { color: var(--accent); filter: drop-shadow(0 0 8px var(--accent)); }
+        
+        /* Colorful Fund Grid Buttons */
+        .btn-grad { background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(0, 242, 173, 0.1)); border: 1px solid rgba(255,255,255,0.1); }
+        .btn-grad:active { background: var(--accent); color: black; }
+
+        input { background: rgba(255,255,255,0.05) !important; border: 1px solid rgba(255,255,255,0.1) !important; }
+        input:focus { border-color: var(--accent) !important; }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <div id="top-alert" class="glass p-5 rounded-[30px] border-l-4 border-emerald-500 flex items-center gap-4 shadow-2xl">
+        <div class="w-12 h-12 bg-emerald-500/20 rounded-2xl flex items-center justify-center text-emerald-400">
+            <i data-lucide="party-popper"></i>
+        </div>
+        <div>
+            <p id="alert-title" class="text-[10px] font-black uppercase text-emerald-400 tracking-widest">System Alert</p>
+            <p id="alert-msg" class="text-sm font-bold text-white">Welcome! ₹1,000 Bonus Credited.</p>
+        </div>
+    </div>
+
+    <div id="portfolio" class="screen active">
+        <header class="p-8 pb-4">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-[10px] font-black text-gray-500 uppercase tracking-[4px] mb-1">Live Portfolio</p>
+                    <h1 id="main-bal" class="text-4xl font-mono font-black tracking-tighter text-emerald-400">₹1,000.00</h1>
+                </div>
+                <div class="glass px-3 py-1 rounded-full text-[9px] font-bold text-yellow-500 border-yellow-500/20 animate-pulse">BRONZE TIER</div>
+            </div>
+            <div class="mt-4 flex gap-4">
+                <div class="flex items-center gap-1"><i data-lucide="zap" class="w-3 h-3 text-blue-500"></i><span class="text-[9px] font-bold text-gray-400 uppercase">30% Monthly APY</span></div>
+            </div>
+        </header>
+        
+        <div class="relative h-[300px] bg-black/40 border-y border-white/5 overflow-hidden">
+            <canvas id="mainChart"></canvas>
+        </div>
+
+        <div class="p-6 grid grid-cols-2 gap-4">
+            <div class="glass p-5 rounded-[30px] border-b-4 border-blue-500">
+                <p class="text-[9px] font-black text-gray-500 uppercase mb-1">Total Profit</p>
+                <p id="profit-val" class="text-xl font-bold text-blue-400">₹0.00</p>
+            </div>
+            <div class="glass p-5 rounded-[30px] border-b-4 border-emerald-500">
+                <p class="text-[9px] font-black text-gray-500 uppercase mb-1">Status</p>
+                <p class="text-xl font-bold text-emerald-400 uppercase">Growing</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="history" class="screen p-8">
+        <h2 class="text-2xl font-black mb-6">Activity Logs</h2>
+        <div id="activity-logs" class="space-y-3">
+            <div class="glass p-5 rounded-3xl flex justify-between items-center border-l-4 border-emerald-500">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-emerald-500/10 rounded-full flex items-center justify-center text-emerald-400"><i data-lucide="gift" class="w-5 h-5"></i></div>
+                    <div><p class="text-sm font-bold">Welcome Bonus</p><p class="text-[9px] text-gray-500">SYSTEM REWARD</p></div>
+                </div>
+                <p class="font-bold text-emerald-400">+₹1,000</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="wallet" class="screen p-8">
+        <h2 class="text-2xl font-black mb-6 text-center">Wallet Management</h2>
+        
+        <div class="glass p-8 rounded-[40px] text-center mb-8 bg-gradient-to-br from-blue-600/10 to-transparent border-blue-500/20">
+            <p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2">Total Balance</p>
+            <h2 id="wallet-bal" class="text-5xl font-black">₹1,000</h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <button onclick="toggleBox('add-box')" class="glass p-6 rounded-3xl flex flex-col items-center gap-2 border-blue-500/20 active:scale-95 transition">
+                <i data-lucide="plus-circle" class="text-blue-500"></i><span class="text-[10px] font-black uppercase">Add Fund</span>
+            </button>
+            <button onclick="toggleBox('draw-box')" class="glass p-6 rounded-3xl flex flex-col items-center gap-2 border-emerald-500/20 active:scale-95 transition">
+                <i data-lucide="arrow-up-right" class="text-emerald-500"></i><span class="text-[10px] font-black uppercase">Withdraw</span>
+            </button>
+        </div>
+
+        <div id="add-box" class="hidden animate-in fade-in space-y-4">
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="pickAmt(500)" class="btn-grad py-4 rounded-2xl text-xs font-bold">500</button>
+                <button onclick="pickAmt(1000)" class="btn-grad py-4 rounded-2xl text-xs font-bold">1k</button>
+                <button onclick="pickAmt(5000)" class="btn-grad py-4 rounded-2xl text-xs font-bold">5k</button>
+                <button onclick="pickAmt(10000)" class="btn-grad py-4 rounded-2xl text-xs font-bold">10k</button>
+                <button onclick="pickAmt(25000)" class="btn-grad py-4 rounded-2xl text-xs font-bold">25k</button>
+                <button onclick="pickAmt(100000)" class="btn-grad py-4 rounded-2xl text-xs font-bold">1L</button>
+            </div>
+            <div id="qr-area" class="hidden glass p-6 rounded-[35px] text-center border-blue-500/30">
+                <p id="sel-text" class="text-xl font-black text-blue-400 mb-4 tracking-tighter">Amount: ₹0</p>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=GROWWX_UPI" class="mx-auto rounded-2xl mb-4 bg-white p-2">
+                <input type="text" id="utr-input" placeholder="Enter 12-Digit UTR Number" class="w-full p-4 rounded-2xl mb-4 text-center font-mono text-sm">
+                <button onclick="submitAction('ADD')" class="w-full bg-blue-600 p-4 rounded-2xl font-black uppercase text-xs">Verify Deposit</button>
+            </div>
+        </div>
+
+        <div id="draw-box" class="hidden glass p-6 rounded-[35px] text-center border-emerald-500/20 animate-in fade-in">
+            <p class="text-[10px] font-black text-gray-500 uppercase mb-2">Available Profit</p>
+            <p id="avail-profit" class="text-3xl font-black text-emerald-400 mb-6">₹0.00</p>
+            <input type="number" id="draw-amt" placeholder="Enter Amount" class="w-full p-4 rounded-2xl mb-4 text-center text-lg font-bold">
+            <button id="draw-btn" onclick="submitAction('WITHDRAW')" class="w-full bg-emerald-600 p-4 rounded-2xl font-black uppercase text-xs">Confirm Payout</button>
+            <p id="draw-lock-msg" class="text-[9px] text-gray-500 mt-4 uppercase font-bold tracking-widest"></p>
+        </div>
+    </div>
+
+    <div id="profile" class="screen p-8">
+        <div class="text-center mb-10">
+            <div class="w-24 h-24 bg-gradient-to-tr from-blue-600 to-emerald-500 rounded-[35px] mx-auto mb-4 flex items-center justify-center text-3xl font-black shadow-xl">U</div>
+            <h2 class="text-2xl font-black">Elite User</h2>
+            <p class="text-xs font-bold text-blue-500 tracking-[3px] uppercase mt-1">Verified Member</p>
+        </div>
+
+        <div class="space-y-4">
+            <button onclick="document.getElementById('kyc-fields').classList.toggle('hidden'); lucide.createIcons();" class="w-full glass p-5 rounded-3xl flex justify-between items-center border-l-4 border-yellow-500">
+                <div class="flex items-center gap-3"><i data-lucide="user-check" class="text-yellow-500"></i><span class="text-sm font-bold">KYC & Bank Details</span></div>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500"></i>
+            </button>
+
+            <div id="kyc-fields" class="hidden space-y-3 animate-in slide-in-from-top">
+                <input type="text" placeholder="Full Name" class="w-full p-4 rounded-2xl text-sm font-bold">
+                <input type="number" placeholder="Mobile No" class="w-full p-4 rounded-2xl text-sm font-bold">
+                <input type="text" placeholder="PAN Number" class="w-full p-4 rounded-2xl text-sm font-bold uppercase">
+                <div class="h-[1px] bg-white/5 my-2"></div>
+                <input type="text" placeholder="Bank Name" class="w-full p-4 rounded-2xl text-sm font-bold">
+                <input type="number" placeholder="Account Number" class="w-full p-4 rounded-2xl text-sm font-bold">
+                <input type="text" placeholder="IFSC Code" class="w-full p-4 rounded-2xl text-sm font-bold uppercase">
+                <button onclick="showAlert('KYC','Details Saved Successfully!','blue')" class="w-full bg-blue-600 p-4 rounded-2xl font-black uppercase text-xs">Save KYC</button>
+            </div>
+
+            <div class="glass p-5 rounded-3xl flex justify-between items-center text-red-500">
+                <span class="text-sm font-bold">Sign Out</span><i data-lucide="log-out" class="w-4 h-4"></i>
+            </div>
+        </div>
+    </div>
+
+    <nav class="fixed bottom-0 left-0 right-0 h-20 bg-black/95 backdrop-blur-xl border-t border-white/5 flex justify-around items-center px-6 z-50">
+        <button onclick="nav('portfolio')" class="nav-item active flex flex-col items-center gap-1 text-gray-500"><i data-lucide="layout-grid"></i><span class="text-[8px] font-black uppercase tracking-widest">Home</span></button>
+        <button onclick="nav('history')" class="nav-item flex flex-col items-center gap-1 text-gray-500"><i data-lucide="activity"></i><span class="text-[8px] font-black uppercase tracking-widest">Logs</span></button>
+        <button onclick="nav('wallet')" class="nav-item flex flex-col items-center gap-1 text-gray-500"><i data-lucide="wallet"></i><span class="text-[8px] font-black uppercase tracking-widest">Wallet</span></button>
+        <button onclick="nav('profile')" class="nav-item flex flex-col items-center gap-1 text-gray-500"><i data-lucide="user"></i><span class="text-[8px] font-black uppercase tracking-widest">Me</span></button>
+    </nav>
+
+    <script>
+        let balance = 1000.00;
+        let capital = 1000.00;
+        let lastDrawDate = null;
+        let selAmount = 0;
+        let points = [];
+
+        // --- GRAPH ENGINE ---
+        const canvas = document.getElementById('mainChart');
+        const ctx = canvas.getContext('2d');
+
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = 300;
+            for(let i=0; i<100; i++) points.push(150);
+        }
+
+        function draw() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            let last = points[points.length-1];
+            let next = last + (Math.random() - 0.5) * 65; // High Volatility
+            if(next < 40) next = 70; if(next > 260) next = 230;
+            points.push(next); points.shift();
+
+            ctx.beginPath();
+            ctx.strokeStyle = next < last ? '#00f2ad' : '#ff4766';
+            ctx.lineWidth = 4;
+            ctx.moveTo(0, points[0]);
+            for(let i=1; i<points.length; i++) ctx.lineTo((canvas.width/99)*i, points[i]);
+            ctx.stroke();
+
+            // Gradual Growth Logic
+            balance += 0.003; 
+            let profit = balance - capital;
+
+            document.getElementById('main-bal').innerText = `₹${balance.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            document.getElementById('wallet-bal').innerText = `₹${Math.floor(balance).toLocaleString()}`;
+            document.getElementById('profit-val').innerText = `₹${profit.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            document.getElementById('avail-profit').innerText = `₹${profit.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+
+            requestAnimationFrame(draw);
+        }
+
+        // --- WALLET LOGIC ---
+        function toggleBox(id) {
+            document.getElementById('add-box').classList.add('hidden');
+            document.getElementById('draw-box').classList.add('hidden');
+            document.getElementById(id).classList.toggle('hidden');
+            if(id === 'draw-box') checkLock();
+        }
+
+        function pickAmt(amt) {
+            selAmount = amt;
+            document.getElementById('qr-area').classList.remove('hidden');
+            document.getElementById('sel-text').innerText = `Pay Amount: ₹${amt.toLocaleString()}`;
+        }
+
+        function checkLock() {
+            const today = new Date().toDateString();
+            const btn = document.getElementById('draw-btn');
+            const msg = document.getElementById('draw-lock-msg');
+            if(lastDrawDate === today) {
+                btn.disabled = true; msg.innerText = "Next Withdrawal in 24 Hours";
+            } else {
+                btn.disabled = false; msg.innerText = "Daily Limit: 1 Transaction";
+            }
+        }
+
+        function submitAction(type) {
+            const amt = type === 'ADD' ? selAmount : document.getElementById('draw-amt').value;
+            if(type === 'WITHDRAW') {
+                if(amt > (balance - capital)) return showAlert('ERROR', 'Only profit can be withdrawn!', 'red');
+                lastDrawDate = new Date().toDateString();
+            }
+            
+            // Add to History
+            const logBox = document.getElementById('activity-logs');
+            const logHtml = `
+                <div class="glass p-5 rounded-3xl flex justify-between items-center border-l-4 ${type==='ADD'?'border-blue-500':'border-emerald-500'}">
+                    <div><p class="text-sm font-bold">${type==='ADD'?'Deposit':'Payout'}</p><p class="text-[9px] text-gray-500 uppercase">${new Date().toLocaleTimeString()}</p></div>
+                    <div class="text-right"><p class="text-sm font-bold">₹${amt}</p><p class="text-[8px] font-black text-yellow-500 uppercase tracking-tighter">Processing</p></div>
+                </div>`;
+            logBox.insertAdjacentHTML('afterbegin', logHtml);
+            
+            showAlert(type === 'ADD' ? 'DEPOSIT' : 'PAYOUT', 'Request submitted for verification!', 'emerald');
+            toggleBox('none');
+        }
+
+        // --- UI HELPERS ---
+        function showAlert(title, msg, color) {
+            const pop = document.getElementById('top-alert');
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-msg').innerText = msg;
+            pop.classList.add('show');
+            setTimeout(() => pop.classList.remove('show'), 4000);
+        }
+
+        function nav(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            event.currentTarget.classList.add('active');
+            lucide.createIcons();
+        }
+
+        window.onload = () => {
+            init(); draw(); lucide.createIcons();
+            setTimeout(() => showAlert('WELCOME', '₹1,000 Bonus Credited to Wallet!', 'emerald'), 1000);
+        };
+    </script>
+</body>
+</html>
